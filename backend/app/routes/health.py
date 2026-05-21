@@ -1,9 +1,28 @@
+from sqlalchemy import text
 from flask import Blueprint, jsonify, current_app
 
 from app import extensions
+from app.extensions import db
 
 
 health_bp = Blueprint("health", __name__)
+
+
+@health_bp.route("/db-test", methods=["GET"])
+def db_test():
+    """
+    mysql连接测试
+    :return:
+    """
+    result = db.session.execute(text("SELECT 1")).scalar()
+
+    return jsonify({
+        "code": 0,
+        "message": "ok",
+        "data": {
+            "db_value": result
+        }
+    })
 
 
 @health_bp.route("/redis-test", methods=["GET"])
