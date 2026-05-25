@@ -51,5 +51,5 @@ def auth_required(func):
 
         if not user.is_active:
             return fail(code=ResponseCode.USER_DISABLED)
-        return func(user, *args, **kwargs)
+        return func(*args, current_user=user, **kwargs)
     return wrapper

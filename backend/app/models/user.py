@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.extensions import db
-from ..utils.tools import format_time
+from ..utils.tools import format_time, format_class_to_dict
 
 
 class User(db.Model):
@@ -30,9 +30,4 @@ class User(db.Model):
     modify_time = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
 
     def to_dict(self):
-        data = self.__dict__.copy()
-        data.pop("_sa_instance_state", None)
-        data.pop("password_hash", None)
-        data["created_at"] = format_time(data["created_at"])
-        data["modify_time"] = format_time(data["modify_time"])
-        return data
+        return format_class_to_dict(self)
