@@ -2,7 +2,21 @@ import dataclasses
 from datetime import datetime
 
 
-def copy_to_class(source: dataclasses, target_cls: dataclasses):
+def copy_values(source, target):
+    """
+    类之间的复制
+
+    :param source: 来源
+    :param target: 目标
+    :return:
+    """
+    for key, value in vars(source).items():
+        if hasattr(target, key):
+            setattr(target, key, value)
+    return target
+
+
+def copy_to_class(source, target_cls):
     """
     类之间的复制
     :param source: 来源类
@@ -11,7 +25,7 @@ def copy_to_class(source: dataclasses, target_cls: dataclasses):
     """
     target = target_cls()
     for key, value in vars(source).items():
-        if hasattr(target,key):
+        if hasattr(target, key):
             setattr(target, key, value)
     return target
 

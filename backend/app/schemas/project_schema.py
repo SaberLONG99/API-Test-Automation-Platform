@@ -1,42 +1,38 @@
-from dataclasses import dataclass, field
 from typing import Optional
+
+from pydantic import Field, BaseModel, field_validator
 
 from app.schemas.page import PageInfoRequest
 
 
-@dataclass
-class CreateProjectRequest:
+class ProjectIdRequest(BaseModel):
+    """
+    项目ID入参
+    """
+    id: int = Field(..., ge=1, description="项目ID")
+
+
+class UpdateProjectRequest(BaseModel):
+    """
+    编辑项目入参
+    """
+    id: int = Field(..., ge=1, description="项目id")
+    name: str = Field(..., min_length=1, description="项目名")
+    description: Optional[str] = Field(default=None, max_length=50, description="项目描述")
+    is_active: int = Field(default=1, ge=0, le=1, description="是否启用")
+
+
+class CreateProjectRequest(BaseModel):
     """
     创建项目入参
     """
+    name: str = Field(..., description="项目名称")
 
-    name: str = field(metadata={
-        "required": True,
-        "label": "项目名"
-    })
+    base_url: str = Field(..., description="基础地址")
 
-    base_url: str = field(metadata={
-        "required": True,
-        "label": "项目基础地址"
-    })
-
-    description: Optional[str] = field(default=None, metadata={
-        "required": True,
-        "label": "项目描述"
-    })
+    description: Optional[str] = Field(default=None, max_length=50, description="描述")
 
 
-@dataclass
-class GetProjectRequest:
-    """
-    项目列表查询入参
-    """
-    page_info: PageInfoRequest = field(metadata={
-        "required": True,
-        "label": "分页信息"
-    })
-
-    name: Optional[str] = field(default=None, metadata={
-        "required": False,
-        "label": "项目名称"
-    })
+class GetProjectRequest(BaseModel):
+    name: Optional[str] = Field(default=None, description="项目名称")
+    page_info: PageInfoRequest = Field(..., description="分页信息")

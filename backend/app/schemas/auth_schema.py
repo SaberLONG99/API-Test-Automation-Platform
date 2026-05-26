@@ -1,17 +1,9 @@
-from dataclasses import dataclass, field
+from pydantic import BaseModel, Field
 
 
-@dataclass
-class LoginRequest:
+class LoginRequest(BaseModel):
     """
     登录接口入参
     """
-    username: str = field(metadata={
-        "required": True,
-        "label": "用户名"
-    })
-
-    password: str = field(metadata={
-        "required": True,
-        "label": "密码"
-    })
+    username: str = Field(..., min_length=1, description="用户名")
+    password: str = Field(..., min_length=4, description="密码")
