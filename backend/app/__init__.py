@@ -3,6 +3,7 @@ from flask_cors import CORS
 
 from app.config import Config
 from app.extensions import db, init_redis
+from app.routes.api import api_bp
 from app.routes.health import health_bp
 from app.routes.auth import auth_bp
 from app.routes.project import project_bp
@@ -30,6 +31,7 @@ def create_app():
     app.register_blueprint(health_bp, url_prefix="/api")
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(project_bp, url_prefix="/api/project")
+    app.register_blueprint(api_bp, url_prefix="/api/interface")
 
     # 自动创建数据库表
     with app.app_context():
