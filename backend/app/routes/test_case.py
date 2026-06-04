@@ -203,18 +203,3 @@ def get_step_edge_list_api(current_user, body):
     if error:
         return fail(code=ResponseCode.ERROR, message=error)
     return success(result)
-
-
-@test_case_bp.route("/run-case", methods=["POST"])
-@auth_required
-@validate_body(TestCaseIdRequest)
-def run_test_case_api(current_user, body):
-    """
-    执行测试用例
-    :param current_user:
-    :param body:
-    :return:
-    """
-    result = run_test_case_by_pytest(body.id)
-
-    return success(result)

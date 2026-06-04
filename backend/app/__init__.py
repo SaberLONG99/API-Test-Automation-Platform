@@ -7,6 +7,7 @@ from app.routes.api import api_bp
 from app.routes.health import health_bp
 from app.routes.auth import auth_bp
 from app.routes.project import project_bp
+from app.routes.report import report_bp
 from app.routes.run import run_bp
 from app.routes.test_case import test_case_bp
 
@@ -36,6 +37,7 @@ def create_app():
     app.register_blueprint(api_bp, url_prefix="/api/interface")
     app.register_blueprint(test_case_bp, url_prefix="/api/test-case")
     app.register_blueprint(run_bp, url_prefix="/api/run")
+    app.register_blueprint(report_bp, url_prefix="/report")
 
     # 自动创建数据库表
     with app.app_context():
