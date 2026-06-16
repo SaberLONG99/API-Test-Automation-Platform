@@ -101,7 +101,7 @@ def assert_response(response: requests.Response, assertions):
                 raise AssertionError(f"未知的断言类型：{item.assert_type}")
 
             if item.operator == "equals":
-                assert actual == item.expected, f"断言失败：期望 {item.expected}，实际 {actual}"
+                assert str(actual) == str(item.expected), f"断言失败：期望 {item.expected}，实际 {actual}"
 
             elif item.operator == "contains":
                 assert str(item.expected) in str(actual), f"断言失败：期望包含 {item.expected}，实际 {actual}"
@@ -401,22 +401,48 @@ def get_run_list(query_info: GetRunCaseListRequest):
     :param query_info: 查询信息
     :return:
     """
-    query = TestRun.query.filter(TestRun.project_id == query_info.project_id)
+    query = (
+        db.session.query(
+            TestRun,
+            Project.name.label("project_name"),
+            TestCase.name.label("case_name")
+        )
+            .join(Project, TestRun.project_id == Project.id)
+            .join(TestCase, TestRun.case_id == TestCase.id)
+    )
+
+    if query_info.project_id:
+        query = query.filter(TestRun.project_id == query_info.project_id)
+
     if query_info.name:
-        case_query = TestCase.query.filter(TestCase.name.like(f"%{query_info.name}%")).all()
-        case_ids = [case.id for case in case_query]
-        query = query.filter(TestRun.case_id.in_(case_ids))
+        query = query.filter(TestCase.name.like(f"%{query_info.name}%"))
+
     if query_info.status:
         query = query.filter(TestRun.status == query_info.status)
 
     total = query.count()
     page_info = query_info.page_info
-    query = query.order_by(TestRun.modify_time.desc()).offset(get_sql_page(page_info.page, page_info.page_size)).limit(
-        page_info.page_size).all()
+
+    rows = (
+        query
+            .order_by(TestRun.modify_time.desc())
+            .offset(get_sql_page(page_info.page, page_info.page_size))
+            .limit(page_info.page_size)
+            .all()
+    )
+
+    run_list = []
+    for run, project_name, case_name in rows:
+        item = run.to_dict()
+        item["project_name"] = project_name
+        item["case_name"] = case_name
+        run_list.append(item)
+
     page_info = copy_to_class(page_info, PageInfoResponse)
     page_info.total = total
+
     return {
-        "list": [run_case.to_dict() for run_case in query],
+        "list": run_list,
         "page_info": page_info.to_dict()
     }
 
