@@ -33,6 +33,7 @@ reports/
 
 # Node / Vue
 node_modules/
+.vite/
 dist/
 dist-ssr/
 *.local
